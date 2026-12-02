@@ -100,7 +100,7 @@ manifest:
       path: modules/zmk-driver-spi-three-wire
     - name: zmk-nice-oled
       remote: te9no
-      revision: 62528f6b64725392c12128d45060a988c30183f7
+      revision: fdfd90848892ea738c4ebfe97500b1d490b97df7
       path: modules/zmk-nice-oled
 
 # Trackpad
