@@ -22,6 +22,11 @@ if(CONFIG_ZMK_ZEROSHIFT)
   endif()
 endif()
 
+# Right-central build: relay the right half's battery to the left OLED.
+if(CONFIG_ZMK_SPLIT_RELAY_EVENT AND SNIPPET MATCHES "polaris-rc-(left|right)")
+  target_sources(app PRIVATE src/zeroshift/battery_relay.c)
+endif()
+
 if(CONFIG_ZMK_STUDIO_RPC AND SNIPPET MATCHES "polaris-sim-left")
   target_sources(app PRIVATE tests/renode/uart_endpoint.c)
 endif()
