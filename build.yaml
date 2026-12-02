@@ -7,3 +7,14 @@ include:
     shield: Polaris_R_Base rgbled_adapter
     snippet: polaris-zs-right zmk-usb-logging cdc-debug-boot
     artifact-name: Polaris-ZeroShift-right
+  # Right-central variant: the right half is the split central (USB, DYA Studio),
+  # the left half (OLED/LED4 display) is the peripheral. Not compatible with the
+  # left-central pair above; flash both Polaris-RC halves together.
+  - board: xiao_ble//zmk
+    shield: Polaris_R_Base rgbled_adapter
+    snippet: polaris-zs-right polaris-rc-right studio-rpc-usb-uart cdc-boot
+    artifact-name: Polaris-RC-right
+  - board: xiao_ble//zmk
+    shield: Polaris_L_Base rgbled_adapter nice_oled
+    snippet: battery-voltage-divider-oversampling polaris-zs-left polaris-display polaris-rc-left zmk-usb-logging cdc-debug-boot
+    artifact-name: Polaris-RC-left
