@@ -14,3 +14,20 @@
     device = <&module_dial>;
     input-processors = <&dial_scroll>;
 };
+
+/*
+ * USB: one CDC port only for the 1200-baud bootloader touch. This half runs on
+ * battery, so it carries no USB logging (unlike zmk-usb-logging/cdc-debug-boot).
+ */
+&zephyr_udc0 {
+    polaris_rc_left_cdc: polaris_rc_left_cdc {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};
+
+/ {
+    bootloader_trigger: bootloader_trigger {
+        compatible = "zmk,cdc-acm-bootloader-trigger";
+        cdc-port = <&polaris_rc_left_cdc>;
+    };
+};

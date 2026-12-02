@@ -106,7 +106,11 @@ ZMK_SUBSCRIPTION(polaris_display_events, zmk_activity_state_changed);
 
 static void disconnected(struct bt_conn *conn, uint8_t reason) {
     struct bt_conn_info info;
-    if (!bt_conn_get_info(conn, &info) && info.role == BT_CONN_ROLE_CENTRAL)
+    /* The split link: this half is the BLE central in the left-central build and
+     * the BLE peripheral (its only link) in the right-central build. */
+    const uint8_t split_role =
+        IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) ? BT_CONN_ROLE_CENTRAL : BT_CONN_ROLE_PERIPHERAL;
+    if (!bt_conn_get_info(conn, &info) && info.role == split_role)
         atomic_set(&right_charge, -1);
 }
 BT_CONN_CB_DEFINE(polaris_display_conn) = {.disconnected = disconnected};

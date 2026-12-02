@@ -5,10 +5,11 @@
  * ZMK only sends battery levels from peripherals to the central. Here the
  * right central relays its own level to the left peripheral, which raises it
  * as zmk_peripheral_battery_state_changed (source 0) for the display. The left
- * asks again after the split link connects, so it does not wait for the next
- * battery change.
+ * asks after the split link connects, and keeps asking until it gets an answer,
+ * so it does not wait for the next battery change.
  */
 #include <zephyr/kernel.h>
+#include <zephyr/sys/atomic.h>
 #include <zephyr/logging/log.h>
 #include <zmk/battery.h>
 #include <zmk/event_manager.h>
@@ -58,27 +59,26 @@ ZMK_SUBSCRIPTION(polaris_central_battery_source, polaris_battery_query);
 #else
 ZMK_RELAY_EVENT_HANDLE(polaris_central_battery, Pcb, source)
 
-/* Ask shortly after connecting, and once more in case the first query was early. */
+/* Ask shortly after connecting, then again until the right half answers. A query
+ * sent before the central subscribes to the relay characteristic is dropped. */
 #define QUERY_DELAY_MS 2000
-#define QUERY_RETRY_MS 10000
-static bool received;
+#define QUERY_RETRY_MS 5000
+static atomic_t linked;
+static atomic_t received;
 
 static void query(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(query_work, query);
 static void query(struct k_work *work) {
     ARG_UNUSED(work);
-    if (received) return;
+    if (!atomic_get(&linked) || atomic_get(&received)) return;
     raise_polaris_battery_query((struct polaris_battery_query){.source = ZMK_RELAY_EVENT_SOURCE_SELF});
+    k_work_reschedule(&query_work, K_MSEC(QUERY_RETRY_MS));
 }
-
-static void retry(struct k_work *work);
-static K_WORK_DELAYABLE_DEFINE(retry_work, retry);
-static void retry(struct k_work *work) { query(work); }
 
 static int peripheral_event(const zmk_event_t *eh) {
     const struct polaris_central_battery *level = as_polaris_central_battery(eh);
     if (level) {
-        received = true;
+        atomic_set(&received, true);
         raise_zmk_peripheral_battery_state_changed(
             (struct zmk_peripheral_battery_state_changed){.source = 0, .state_of_charge = level->level});
         return ZMK_EV_EVENT_HANDLED;
@@ -86,10 +86,12 @@ static int peripheral_event(const zmk_event_t *eh) {
     const struct zmk_split_peripheral_status_changed *status =
         as_zmk_split_peripheral_status_changed(eh);
     if (status) {
-        received = false;
+        atomic_set(&received, false);
+        atomic_set(&linked, status->connected);
         if (status->connected) {
             k_work_reschedule(&query_work, K_MSEC(QUERY_DELAY_MS));
-            k_work_reschedule(&retry_work, K_MSEC(QUERY_RETRY_MS));
+        } else {
+            k_work_cancel_delayable(&query_work);
         }
     }
     return ZMK_EV_EVENT_BUBBLE;
