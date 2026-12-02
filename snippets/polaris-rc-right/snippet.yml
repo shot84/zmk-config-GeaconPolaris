@@ -1,0 +1,4 @@
+name: polaris-rc-right
+append:
+  EXTRA_DTC_OVERLAY_FILE: rc-right.overlay
+  EXTRA_CONF_FILE: rc-right.conf

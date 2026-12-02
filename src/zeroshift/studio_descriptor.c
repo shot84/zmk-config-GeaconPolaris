@@ -22,8 +22,10 @@ static bool encode(pb_ostream_t *stream, const pb_field_t *field, void *const *a
 static int profile(const uint8_t *data, size_t size) {
     if (size < 2 || data[1] > 1) return -EINVAL;
     bool right = data[1];
+    /* The half running Studio is the split central; the other half answers over the relay. */
+    bool local = right == IS_ENABLED(CONFIG_SHIELD_Polaris_R_Base);
     bool display = false;
-#ifdef POLARIS_SELECTABLE_DISPLAY
+#ifdef POLARIS_LEFT_DISPLAY_SLOT
     display = !right;
 #endif
     size_t slots = display ? 2 : 1;
@@ -41,14 +43,19 @@ static int profile(const uint8_t *data, size_t size) {
     }
     struct zeroshift_state state;
     const uint8_t *requested = write ? &packed : NULL;
-    int rc = right ? polaris_remote_profile(requested, &state) : zeroshift_profile(requested, &state);
+    int rc = local ? zeroshift_profile(requested, &state) : polaris_remote_profile(requested, &state);
     if (rc) return rc;
     reply[4] = state.saved[0] & ~POLARIS_LED4_FLAG;
     reply[4 + slots] = state.active[0] & ~POLARIS_LED4_FLAG;
-#ifdef POLARIS_SELECTABLE_DISPLAY
+#ifdef POLARIS_LEFT_DISPLAY_SLOT
     if (display) {
         reply[5] = !!(state.saved[0] & POLARIS_LED4_FLAG);
+#ifdef POLARIS_SELECTABLE_DISPLAY
         reply[7] = polaris_active_display() == POLARIS_LED4;
+#else
+        /* A remote left half reports the display it was started with. */
+        reply[7] = !!(state.active[0] & POLARIS_LED4_FLAG);
+#endif
     }
 #endif
     response_size += 2 * slots;

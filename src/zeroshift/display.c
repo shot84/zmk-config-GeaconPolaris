@@ -10,7 +10,11 @@
 #include <zmk/event_manager.h>
 #include <zmk/events/activity_state_changed.h>
 #include <zmk/events/battery_state_changed.h>
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #include <zmk/split/transport/central.h>
+#else
+#include <zmk/split/bluetooth/peripheral.h>
+#endif
 #include <lvgl_zephyr.h>
 #include "led4_palette.h"
 #include "modules_profile.h"
@@ -26,6 +30,10 @@ static int64_t started;
 enum polaris_display polaris_active_display(void) { return atomic_get(&active); }
 
 static bool connected(void) {
+#if !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    /* Right-central build: the left display only knows its own link to the right. */
+    return zmk_split_bt_peripheral_is_connected();
+#else
     STRUCT_SECTION_FOREACH(zmk_split_transport_central, transport) {
         if (!transport->api->get_status) continue;
         struct zmk_split_transport_status s = transport->api->get_status();
@@ -33,6 +41,7 @@ static bool connected(void) {
             return true;
     }
     return false;
+#endif
 }
 
 /* HSL palette to RGB with a conservative peak drive for the status LEDs. */

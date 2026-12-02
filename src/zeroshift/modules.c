@@ -76,7 +76,7 @@ static int start_on_bus(const struct device *bus, const struct device *device) {
     return err ? err : polaris_debug_init(device);
 }
 
-#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+#ifdef CONFIG_SHIELD_Polaris_L_Base
 #include <zephyr/drivers/pinctrl.h>
 PINCTRL_DT_DEV_CONFIG_DECLARE(DT_NODELABEL(i2c0));
 PINCTRL_DT_STATE_PINS_DEFINE(DT_PATH(zephyr_user), iqs_default);
@@ -126,7 +126,7 @@ static int start_mode(size_t slot, uint8_t mode) {
         return err ? err : polaris_debug_init(DEV(lpps_axis));
     }
     case ENC: return start_encoder(DEV(enc));
-#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+#ifdef CONFIG_SHIELD_Polaris_L_Base
     case IQS: return start_left_iqs();
     case JOY: {
         int err = start_encoder(DEV(joy_enc));

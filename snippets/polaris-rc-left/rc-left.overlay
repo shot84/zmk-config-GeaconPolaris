@@ -1,0 +1,16 @@
+/*
+ * Right-central build, left half: split peripheral.
+ * Apply after polaris-zs-left (and polaris-display). Every left input is
+ * forwarded to the right central with the same split IDs the right half uses
+ * in the left-central build; input processing happens on the right.
+ */
+&trackball_split { device = <&trackball2>; };   /* reg 0: TB */
+&stick_split { device = <&anin0>; };            /* reg 2: JOY */
+&trackpad_split { device = <&glidepoint_L>; };  /* reg 3: TPD */
+&iqs_split { device = <&left_iqs>; };           /* reg 4: IQS */
+&remote_lpps { device = <&lpps_axis>; };        /* reg 5: LPPS */
+/* reg 6: PAT9125. Steps are formed here, as the right half does in the left-central build. */
+&remote_dial {
+    device = <&module_dial>;
+    input-processors = <&dial_scroll>;
+};

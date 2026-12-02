@@ -1,0 +1,124 @@
+/*
+ * Right-central build, right half: split central.
+ * Apply after polaris-zs-right. On a central, the zmk,input-split nodes from
+ * the right module files become proxies for the matching left inputs
+ * (reg 0 TB, 2 JOY, 3 TPD, 4 IQS, 5 LPPS, 6 PAT9125). Local right inputs are
+ * listened to directly with the processors the left central used for them.
+ */
+#include <input/processors.dtsi>
+#include <dt-bindings/zmk/input_transform.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <input/processors/runtime-input-processor.dtsi>
+
+/* Right-side listeners and processors, as in the left-central build. */
+#include "../../boards/shields/GeaconPolaris/Polaris_L_interior.dtsi"
+
+&trackball_listener { device = <&trackball>; };
+&trackpad_listener { device = <&glidepoint_R>; };
+&iqs_listener { device = <&iqs9151>; };
+
+/ {
+    /* Right LPPS moves the cursor (no processors), as in the left-central build. */
+    rc_right_lpps_listener {
+        compatible = "zmk,input-listener";
+        device = <&lpps_axis>;
+    };
+
+    rc_right_dial_listener {
+        compatible = "zmk,input-listener";
+        device = <&module_dial>;
+        input-processors = <&dial_scroll>;
+    };
+
+    /* Left inputs, with the processors the left central applied locally. */
+    rc_left_trackball_listener {
+        compatible = "zmk,input-listener";
+        device = <&trackball_split>;
+        input-processors = <&scroll_runtime_input_processor_l>,
+                           <&zip_xy_to_scroll_mapper>;
+
+        scrollsnipe {
+            layers = <6>;
+            input-processors = <&scrollsnipe_runtime_input_processor_l>,
+                               <&zip_xy_to_scroll_mapper>;
+        };
+    };
+
+    rc_left_stick_listener {
+        compatible = "zmk,input-listener";
+        device = <&stick_split>;
+        input-processors = <&joystick_scroll>;
+    };
+
+    rc_left_trackpad_listener {
+        compatible = "zmk,input-listener";
+        device = <&trackpad_split>;
+        input-processors = <&touchpad_scroll>;
+    };
+
+    rc_left_iqs_listener {
+        compatible = "zmk,input-listener";
+        device = <&iqs_split>;
+        POLARIS_IQS_PROCESSORS
+    };
+
+    rc_left_lpps_listener {
+        compatible = "zmk,input-listener";
+        device = <&remote_lpps>;
+        input-processors = <&lpps_scroll_processor>;
+    };
+
+    /* Dial steps are formed on the left peripheral. */
+    rc_left_dial_listener {
+        compatible = "zmk,input-listener";
+        device = <&remote_dial>;
+    };
+
+    scroll_runtime_input_processor_l: scroll_runtime_input_processor_l {
+        compatible = "zmk,input-processor-runtime";
+        processor-label = "ScrL";
+        type = <INPUT_EV_REL>;
+        x-codes = <INPUT_REL_X>;
+        y-codes = <INPUT_REL_Y>;
+        xy-to-scroll-enabled;
+        track-remainders;
+        scale-divisor = <60>;
+        #input-processor-cells = <0>;
+    };
+
+    scrollsnipe_runtime_input_processor_l: scrollsnipe_runtime_input_processor_l {
+        compatible = "zmk,input-processor-runtime";
+        processor-label = "SScrL";
+        type = <INPUT_EV_REL>;
+        x-codes = <INPUT_REL_X>;
+        y-codes = <INPUT_REL_Y>;
+        xy-to-scroll-enabled;
+        track-remainders;
+        scale-divisor = <60>;
+        #input-processor-cells = <0>;
+    };
+
+    joystick_scroll: joystick_scroll {
+        compatible = "zmk,input-processor-runtime";
+        processor-label = "JoyScr";
+        type = <INPUT_EV_REL>;
+        x-codes = <INPUT_REL_X>;
+        y-codes = <INPUT_REL_Y>;
+        xy-to-scroll-enabled;
+        track-remainders;
+        scale-divisor = <1>;
+        #input-processor-cells = <0>;
+    };
+
+    touchpad_scroll: touchpad_scroll {
+        compatible = "zmk,input-processor-runtime";
+        processor-label = "TpdScr";
+        type = <INPUT_EV_REL>;
+        x-codes = <INPUT_REL_X>;
+        y-codes = <INPUT_REL_Y>;
+        xy-to-scroll-enabled;
+        track-remainders;
+        scale-divisor = <60>;
+        #input-processor-cells = <0>;
+    };
+};
