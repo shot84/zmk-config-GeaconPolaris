@@ -472,7 +472,7 @@
         "untracked": {}
       },
       "zmk-nice-oled": {
-        "commit": "62528f6b64725392c12128d45060a988c30183f7",
+        "commit": "fdfd90848892ea738c4ebfe97500b1d490b97df7",
         "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "dirty": false,
         "untracked": {}
@@ -497,7 +497,7 @@
       }
     },
     "source": {
-      "commit": "3035c2c08b0fb6fc36392dbff9ca2806abe42f3a",
+      "commit": "c382c11dcdc486f9d04427d843abb5ae8d714668",
       "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "dirty": false,
       "untracked": {}
@@ -509,7 +509,7 @@
       "untracked": {}
     }
   },
-  "run_id": "46824344762",
+  "run_id": "46828391895",
   "schema": 1,
   "target": {
     "artifact-name": "Polaris-ZeroShift-right",

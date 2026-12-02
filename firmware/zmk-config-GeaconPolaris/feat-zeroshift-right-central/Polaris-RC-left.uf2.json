@@ -1,10 +1,10 @@
 {
   "artifact": {
     "name": "Polaris-RC-left.uf2",
-    "sha256": "de23eb86bc8f78fee19df7e61a7b9424cb2411f44f87f5351772643a7568cd1a"
+    "sha256": "c0c5113143ce3adcdfb50eeb7cc4d328c4665b054ecb98172dbbd183f8135e99"
   },
   "generated": {
-    ".config": "4acec3a837a273364515f54debeb9815eaca758f3282c58f5148ab3e6d6a5c78",
+    ".config": "86c4239418d888bbd4480781dc548a30efce0f25770a8edfd3e15e8537864e1b",
     "zephyr.dts": "8660751e5c9b6b529f0b6440df6d1f5dc185ae2cc26a309d1540f402a1c8e3cd"
   },
   "inputs": {
@@ -472,7 +472,7 @@
         "untracked": {}
       },
       "zmk-nice-oled": {
-        "commit": "62528f6b64725392c12128d45060a988c30183f7",
+        "commit": "fdfd90848892ea738c4ebfe97500b1d490b97df7",
         "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "dirty": false,
         "untracked": {}
@@ -497,7 +497,7 @@
       }
     },
     "source": {
-      "commit": "3035c2c08b0fb6fc36392dbff9ca2806abe42f3a",
+      "commit": "c382c11dcdc486f9d04427d843abb5ae8d714668",
       "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "dirty": false,
       "untracked": {}
@@ -509,7 +509,7 @@
       "untracked": {}
     }
   },
-  "run_id": "46824344762",
+  "run_id": "46828391895",
   "schema": 1,
   "target": {
     "artifact-name": "Polaris-RC-left",
